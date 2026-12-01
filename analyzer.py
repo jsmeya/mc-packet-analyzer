@@ -6,11 +6,12 @@ def process_packet(packet):
         src_ip = packet[IP].src
         dst_ip = packet[IP].dst
 
-        if src_ip == "192.168.1.214":
-            raw_bytes = bytes(packet[TCP].payload)
-            print(raw_bytes)
+        raw_bytes = bytes(packet[TCP].payload)
+        print(raw_bytes)
+            
 
 def run_async_sniffer():
+    # store=True just stores the packet as a list in memory under sniffer.results
     sniffer = AsyncSniffer(filter="tcp port 25565", prn=process_packet, store=True)
     sniffer.start()
     start_time = time.perf_counter()
@@ -27,23 +28,24 @@ def run_async_sniffer():
 
     finally:
         if sniffer.running:
-            packet_list = sniffer.stop()
+            sniffer.stop()
 
-        packet_count = len(packet_list)
+        # results is None if the sniffer was stopped before capturing began
+        packet_count = len(sniffer.results or [])
         output_packet_summary(start_time, packet_count)
 
         print("\nExiting...")
 
 # Only when using AsyncSniffer()
 def output_packet_summary(start_time, packet_count):
-    print(f"\nTotal packet count: {packet_count}")
+    print(f"\nTCP segments captured (both directions): {packet_count}")
     
     end_time = time.perf_counter()
     elapsed_time = end_time - start_time
     print(f"Time interval: {elapsed_time}")
 
     packet_rate = packet_count / elapsed_time
-    print(f"Packets per second: {packet_rate}")
+    print(f"TCP segments per second: {packet_rate}")
 
     return None
 
