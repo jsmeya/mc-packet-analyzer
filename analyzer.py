@@ -1,22 +1,17 @@
 import time
 from scapy.all import sniff, AsyncSniffer, TCP, IP
 
-packet_count = 0
-
 def process_packet(packet):
-    global packet_count
     if packet.haslayer(TCP) and packet.haslayer(IP):
         src_ip = packet[IP].src
         dst_ip = packet[IP].dst
 
         if src_ip == "192.168.1.214":
-            packet_count += 1
-
             raw_bytes = bytes(packet[TCP].payload)
             print(raw_bytes)
 
 def run_async_sniffer():
-    sniffer = AsyncSniffer(filter="tcp port 25565", prn=process_packet, store=False)
+    sniffer = AsyncSniffer(filter="tcp port 25565", prn=process_packet, store=True)
     sniffer.start()
     start_time = time.perf_counter()
 
@@ -32,14 +27,14 @@ def run_async_sniffer():
 
     finally:
         if sniffer.running:
-            sniffer.stop()
+            packet_count = sniffer.stop()
 
-        output_packet_summary(start_time)
+        output_packet_summary(start_time, packet_count)
 
         print("\nExiting...")
 
 # Only when using AsyncSniffer()
-def output_packet_summary(start_time):
+def output_packet_summary(start_time, packet_count):
     print(f"\nTotal packet count: {packet_count}")
     
     end_time = time.perf_counter()
@@ -51,25 +46,15 @@ def output_packet_summary(start_time):
 
     return None
 
-def get_packet_count():
-    while True:
-        try:
-            sniff_count = int(input("Enter the amount of packets to capture: "))
-            break
-        except ValueError:
-            print("Invalid input. Please enter an integer.")
-    return sniff_count
-
 def main():
-    async_option = input("Would you like to sniff asynchronously? (y/n): ").lower()
+    dir_option = input("Would you like to specify outbound traffic? (y/n): ").lower()
 
-    if async_option == "y":
-        run_async_sniffer()
+    if dir_option == "y":
+        direction = "outbound"
+    elif dir_option == "n":
+        direction = "inbound"
 
-    elif async_option == "n":
-
-        sniff_count = get_packet_count()
-        packets = sniff(count = sniff_count, filter="tcp port 25565", prn=process_packet, store=False)
+    run_async_sniffer(direction)
 
 if __name__ == "__main__":
     main()
