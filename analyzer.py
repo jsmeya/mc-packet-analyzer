@@ -27,8 +27,9 @@ def run_async_sniffer():
 
     finally:
         if sniffer.running:
-            packet_count = sniffer.stop()
+            packet_list = sniffer.stop()
 
+        packet_count = len(packet_list)
         output_packet_summary(start_time, packet_count)
 
         print("\nExiting...")
@@ -47,14 +48,7 @@ def output_packet_summary(start_time, packet_count):
     return None
 
 def main():
-    dir_option = input("Would you like to specify outbound traffic? (y/n): ").lower()
-
-    if dir_option == "y":
-        direction = "outbound"
-    elif dir_option == "n":
-        direction = "inbound"
-
-    run_async_sniffer(direction)
+    run_async_sniffer()
 
 if __name__ == "__main__":
     main()
