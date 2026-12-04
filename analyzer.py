@@ -1,13 +1,25 @@
 import time
 from scapy.all import sniff, AsyncSniffer, TCP, IP
 
-def process_packet(packet):
-    if packet.haslayer(TCP) and packet.haslayer(IP):
-        src_ip = packet[IP].src
-        dst_ip = packet[IP].dst
+SERVER_PORT = 25565
 
-        raw_bytes = bytes(packet[TCP].payload)
-        print(raw_bytes)
+def get_direction(packet):
+    tcp = packet[TCP]
+    if tcp.sport == SERVER_PORT:
+        return "clientbound"
+    if tcp.dport == SERVER_PORT:
+        return "serverbound"
+    return None
+
+def process_packet(packet):
+    if not packet.haslayer(TCP) and packet.haslayer(IP):
+        return
+
+    raw_bytes = bytes(packet[TCP].payload)
+    if not raw_bytes:
+        return
+    # Outputting packet direction, byte size, and payload
+    print(f"[{get_direction(packet)}] {len(raw_bytes)}B {raw_bytes}")
             
 
 def run_async_sniffer():
