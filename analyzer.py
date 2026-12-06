@@ -29,9 +29,6 @@ def run_async_sniffer():
     start_time = time.perf_counter()
 
     try:
-        print("Running packet sniffer on TCP port 25565...")
-        print("'CTRL + C' to stop at any time.")
-
         while sniffer.thread.is_alive():
             time.sleep(0.5)
             
@@ -62,6 +59,10 @@ def output_packet_summary(start_time, packet_count):
     return None
 
 def main():
+
+    print("Running packet sniffer on TCP port 25565...")
+    print("'CTRL + C' to stop at any time.")
+
     run_async_sniffer()
 
 if __name__ == "__main__":
