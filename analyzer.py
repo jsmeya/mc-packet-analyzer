@@ -1,7 +1,10 @@
 import time
-from scapy.all import sniff, AsyncSniffer, TCP, IP
+from pathlib import Path
+from scapy.all import sniff, AsyncSniffer, TCP, IP, wrpcap
 
 SERVER_PORT = 25565
+# Anchored to this file's folder, so captures land here no matter where the script is run from
+CAPTURES_DIR = Path(__file__).resolve().parent / "captures"
 
 def get_direction(packet):
     tcp = packet[TCP]
@@ -42,6 +45,14 @@ def run_async_sniffer():
         # results is None if the sniffer was stopped before capturing began
         packet_count = len(sniffer.results or [])
         output_packet_summary(start_time, packet_count)
+
+        if packet_count == 0:
+            print("\nNo packets captured, nothing to save.")
+        else:
+            CAPTURES_DIR.mkdir(exist_ok=True)
+            capture_path = CAPTURES_DIR / f"capture_{time.strftime('%Y%m%d_%H%M%S')}.pcap"
+            print(f"\nSaving packets to {capture_path}...")
+            wrpcap(str(capture_path), sniffer.results)
 
         print("\nExiting...")
 
