@@ -12,7 +12,7 @@ def get_direction(packet):
     return None
 
 def process_packet(packet):
-    if not packet.haslayer(TCP) and packet.haslayer(IP):
+    if not (packet.haslayer(TCP) and packet.haslayer(IP)):
         return
 
     raw_bytes = bytes(packet[TCP].payload)
